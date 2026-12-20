@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Environment / secrets (never commit)
+.env
+.env.*
+!.env.example
+
+# Data & runtime artifacts
+backend/data/
+*.db
+*.sqlite3
+*.log
+
+# Compiled MT5 binaries & local backups/quarantine
+*.ex5
+_backup_*/
+_quarantine_*/
+
+# Node
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db

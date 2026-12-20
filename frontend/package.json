@@ -1,0 +1,28 @@
+{
+  "name": "ai-signal-desk-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173 --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "@formkit/auto-animate": "^0.11.0",
+    "gsap": "^3.15.1",
+    "lightweight-charts": "^5.4.0",
+    "lucide-vue-next": "^0.460.0",
+    "motion-v": "^2.14.1",
+    "three": "^0.187.0",
+    "vue": "^3.5.12",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.1.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14",
+    "vite": "^5.4.10"
+  }
+}
