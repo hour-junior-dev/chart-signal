@@ -267,11 +267,11 @@ def update_env_values(updates: dict[str, str]) -> None:
                 tmp.flush()
                 os.fsync(tmp.fileno())
                 tmp_path = tmp.name
-            os.replace(tmp_path, ENV_PATH)
+            Path(tmp_path).replace(ENV_PATH)
         except Exception:
-            if tmp_path and os.path.exists(tmp_path):
+            if tmp_path and Path(tmp_path).exists():
                 try:
-                    os.unlink(tmp_path)
+                    Path(tmp_path).unlink()
                 except OSError:
                     pass
             raise

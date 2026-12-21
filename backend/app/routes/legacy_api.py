@@ -49,8 +49,6 @@ from app.services.account_risk import (
     pop_pending_dd_alert,
     update_account_snapshot,
 )
-from app.services.event_bus import event_bus
-from app.services.sessions import get_session_windows
 from app.services.ai_analyzer import analyze_market_setup, review_ea_signal
 from app.services.auto_scanner import (
     configure_auto_scanner,
@@ -58,6 +56,7 @@ from app.services.auto_scanner import (
     run_auto_scan_once,
 )
 from app.services.ea_strategies import evaluate_all_three_eas
+from app.services.event_bus import event_bus
 from app.services.grader import grade_open_signals_once
 from app.services.indicators import compute_indicators
 from app.services.market_data import (
@@ -65,11 +64,12 @@ from app.services.market_data import (
     SUPPORTED_SYMBOLS,
     fetch_all_tickers,
     fetch_candles,
-    normalize_mt5_symbol,
     fetch_live_price,
     ingest_mt5_feed,
+    normalize_mt5_symbol,
 )
 from app.services.news_calendar import fetch_macro_news
+from app.services.sessions import get_session_windows
 from app.services.telegram_service import (
     is_telegram_configured,
     notify_daily_dd_guard,
@@ -178,9 +178,7 @@ async def _legacy_track_record(source: str | None = None) -> dict[str, Any]:
         open_count = int(
             (
                 await session.execute(
-                    select(func.count())
-                    .select_from(Signal)
-                    .where(Signal.status.in_(("OPEN", "TP1_HIT")))
+                    select(func.count()).select_from(Signal).where(Signal.status.in_(("OPEN", "TP1_HIT")))
                 )
             ).scalar()
             or 0
@@ -519,8 +517,14 @@ async def run_ai_scan(req: ScanRequest) -> dict[str, Any]:
                 "rr_tp2": winner["rr_tp2"],
                 "confidence": winner["score"],
                 "engine_mode": f"2-EA v8 Engine ({winner['bot']})",
-                "summary_en": f"{winner['bot']} triggered {direction} on {sym} ({ea_matrix['consensus']}, R:R 1:{winner['rr_tp1']} / 1:{winner['rr_tp2']}).",
-                "summary_kh": f"យុទ្ធសាស្ត្រ {winner['bot']} បានចេញសញ្ញា {direction} លើ {sym} ({ea_matrix['consensus']}, R:R 1:{winner['rr_tp1']} / 1:{winner['rr_tp2']})។",
+                "summary_en": (
+                    f"{winner['bot']} triggered {direction} on {sym} "
+                    f"({ea_matrix['consensus']}, R:R 1:{winner['rr_tp1']} / 1:{winner['rr_tp2']})."
+                ),
+                "summary_kh": (
+                    f"យុទ្ធសាស្ត្រ {winner['bot']} បានចេញសញ្ញា {direction} លើ {sym} "
+                    f"({ea_matrix['consensus']}, R:R 1:{winner['rr_tp1']} / 1:{winner['rr_tp2']})។"
+                ),
                 "reasons": passed_reasons[:4],
                 "warnings": [c["label"] for c in winner["checks"] if not c["ok"]][:3],
             }
@@ -538,8 +542,14 @@ async def run_ai_scan(req: ScanRequest) -> dict[str, Any]:
                 "rr_tp2": best["rr_tp2"],
                 "confidence": best["score"],
                 "engine_mode": "2-EA v8 Strict Filter (SMC v8 · Scalper v8)",
-                "summary_en": f"Both VPS v8 EA strategies are strictly WAIT on {sym}. Closest: {best['bot']} ({best['score']}% — {best['state']}).",
-                "summary_kh": f"យុទ្ធសាស្ត្រ EA v8 ទាំង ២ កំពុងរង់ចាំ (WAIT) លើ {sym} — ជិតបំផុតគឺ {best['bot']} ({best['score']}% · {best['state']})។",
+                "summary_en": (
+                    f"Both VPS v8 EA strategies are strictly WAIT on {sym}. "
+                    f"Closest: {best['bot']} ({best['score']}% — {best['state']})."
+                ),
+                "summary_kh": (
+                    f"យុទ្ធសាស្ត្រ EA v8 ទាំង ២ កំពុងរង់ចាំ (WAIT) លើ {sym} — "
+                    f"ជិតបំផុតគឺ {best['bot']} ({best['score']}% · {best['state']})។"
+                ),
                 "reasons": [c["label"] for c in best["checks"] if c["ok"]][:4],
                 "warnings": missing,
             }
@@ -571,7 +581,11 @@ async def run_ai_scan(req: ScanRequest) -> dict[str, Any]:
         "status": "WAIT" if plan["direction"] == "WAIT" else "OPEN",
     }
 
-    saved = await insert_signal(record_payload) if req.save_signal else {**record_payload, "id": 0, "opened_at": utc_now_iso(), "tp1_hit": False}
+    saved = (
+        await insert_signal(record_payload)
+        if req.save_signal
+        else {**record_payload, "id": 0, "opened_at": utc_now_iso(), "tp1_hit": False}
+    )
 
     telegram_res = {"sent": False, "reason": "Skipped"}
     if req.notify_telegram and saved["direction"] != "WAIT":
@@ -863,8 +877,7 @@ async def save_settings(req: SettingsUpdateRequest) -> dict[str, Any]:
 @router.post("/telegram/test")
 async def test_telegram() -> dict[str, Any]:
     res = await send_telegram_message(
-        "🤖 <b>AI Signal Desk Connected!</b>\n"
-        "ប្រព័ន្ធ Telegram Alert របស់អ្នកដំណើរការជោគជ័យ 100%។"
+        "🤖 <b>AI Signal Desk Connected!</b>\nប្រព័ន្ធ Telegram Alert របស់អ្នកដំណើរការជោគជ័យ 100%។"
     )
     return res
 

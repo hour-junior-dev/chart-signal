@@ -140,7 +140,9 @@ async def get_setting_endpoint(
     }
 
 
-@router.post("", response_model=SettingResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_api_key)])
+@router.post(
+    "", response_model=SettingResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_api_key)]
+)
 async def create_setting(
     setting: SettingCreate,
     session: AsyncSession = Depends(get_session),

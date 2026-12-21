@@ -85,8 +85,8 @@ def evaluate_path(sig: dict[str, Any], bars: list[tuple[float, float]]) -> dict[
         stop = entry if tp1_hit else sl
         worst, best = (low, high) if sign > 0 else (high, low)
 
-        mfe_r = max(mfe_r, max(0.0, r_of(best)))
-        mae_r = max(mae_r, max(0.0, -r_of(worst)))
+        mfe_r = max(mfe_r, 0.0, r_of(best))
+        mae_r = max(mae_r, 0.0, -r_of(worst))
 
         if sign * (worst - stop) <= 0:
             if tp1_hit:
@@ -206,7 +206,9 @@ async def grade_open_signals_once() -> int:
 
         # Auto-expire stale signals after 48 hours if still untouched
         if (now - opened_dt).total_seconds() > EXPIRE_SECONDS:
-            had_tp1 = bool(sig.get("tp1_hit")) or sig.get("status") == "TP1_HIT" or bool(outcome and outcome.get("tp1_hit"))
+            had_tp1 = (
+                bool(sig.get("tp1_hit")) or sig.get("status") == "TP1_HIT" or bool(outcome and outcome.get("tp1_hit"))
+            )
             if had_tp1:
                 entry = float(sig["entry_price"])
                 sl = float(sig["stop_loss"])

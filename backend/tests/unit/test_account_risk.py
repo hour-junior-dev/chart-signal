@@ -50,9 +50,7 @@ class TestDailyDDGuardAlerts:
         assert account_risk.pop_pending_dd_alert() is None
 
         # Drop to 1.0% DD (below 1.5% warning) -> no alert
-        account_risk.update_account_snapshot(
-            broker="Exness", balance=10000.0, equity=9900.0, max_daily_dd_pct=2.5
-        )
+        account_risk.update_account_snapshot(broker="Exness", balance=10000.0, equity=9900.0, max_daily_dd_pct=2.5)
         assert account_risk.pop_pending_dd_alert() is None
 
         # Drop to 1.5% DD -> WARNING once
@@ -65,9 +63,7 @@ class TestDailyDDGuardAlerts:
         assert account_risk.pop_pending_dd_alert() is None
 
         # Further drop to 2.0% DD same day -> still no duplicate WARNING
-        account_risk.update_account_snapshot(
-            broker="Exness", balance=10000.0, equity=9800.0, max_daily_dd_pct=2.5
-        )
+        account_risk.update_account_snapshot(broker="Exness", balance=10000.0, equity=9800.0, max_daily_dd_pct=2.5)
         assert account_risk.pop_pending_dd_alert() is None
 
         # Drop to 2.5% DD -> LOCKED once
@@ -79,24 +75,16 @@ class TestDailyDDGuardAlerts:
         assert account_risk.pop_pending_dd_alert() == "LOCKED"
 
         # Subsequent snapshot at 3.0% DD same day -> no duplicate LOCKED
-        account_risk.update_account_snapshot(
-            broker="Exness", balance=10000.0, equity=9700.0, max_daily_dd_pct=2.5
-        )
+        account_risk.update_account_snapshot(broker="Exness", balance=10000.0, equity=9700.0, max_daily_dd_pct=2.5)
         assert account_risk.pop_pending_dd_alert() is None
 
     def test_direct_jump_to_lock_suppresses_later_warning(self) -> None:
-        account_risk.update_account_snapshot(
-            broker="Exness", balance=10000.0, equity=10000.0, max_daily_dd_pct=2.5
-        )
-        account_risk.update_account_snapshot(
-            broker="Exness", balance=10000.0, equity=9700.0, max_daily_dd_pct=2.5
-        )
+        account_risk.update_account_snapshot(broker="Exness", balance=10000.0, equity=10000.0, max_daily_dd_pct=2.5)
+        account_risk.update_account_snapshot(broker="Exness", balance=10000.0, equity=9700.0, max_daily_dd_pct=2.5)
         assert account_risk.pop_pending_dd_alert() == "LOCKED"
 
         # Recovery to 1.8% DD same day should not re-fire WARNING
-        account_risk.update_account_snapshot(
-            broker="Exness", balance=10000.0, equity=9820.0, max_daily_dd_pct=2.5
-        )
+        account_risk.update_account_snapshot(broker="Exness", balance=10000.0, equity=9820.0, max_daily_dd_pct=2.5)
         assert account_risk.pop_pending_dd_alert() is None
 
     @pytest.mark.asyncio
